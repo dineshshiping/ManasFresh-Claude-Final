@@ -138,7 +138,7 @@ MySQL DDL commits implicitly, so schema creation and migrations are **not atomic
 |---|---|
 | Flutter / Dart | 3.50.1 stable / 3.14.0 (`environment.sdk: ^3.14.0`, `pubspec.lock` committed, exact package versions in `pubspec.yaml`) |
 | Android | applicationId `com.manasfresh.app`, minSdk 24, target/compile SDK 36, AGP 9.3.1, Kotlin 2.4.20, Gradle 9.5.0 wrapper, JDK 17 |
-| iOS | bundle ID `com.manasfresh.app`, deployment target 15.0 |
+| iOS | bundle ID `com.manasfresh.app`, deployment target 15.0, Xcode 26+ (Firebase iOS SDK 13 needs Swift tools 6.2) |
 
 Configuration comes only from `--dart-define`: `API_BASE_URL`, `APP_ENV` (`development|staging|production`) and, for Firebase phone auth, `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_PROJECT_ID`, `FIREBASE_SENDER_ID`. Staging, production and every release build require `https`; `http` is accepted only in debug builds pointing at `localhost`/`127.0.0.1`/`10.0.2.2`, and Android allows cleartext only through the debug-only network security config. The token is kept in `flutter_secure_storage`, removed on logout or 401, and never logged. Release signing reads an uncommitted `android/key.properties`. Details: [app/README.md](app/README.md), [FIREBASE.md](FIREBASE.md).
 
@@ -153,7 +153,23 @@ bash tests/tools/security-scan.sh
 cd app && dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test && flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:8080
 ```
 
-`.github/workflows/ci.yml` runs PHP lint, the security scan and all three PHPUnit suites against MySQL 5.7/8.4 and MariaDB 10.3/11.4, then Flutter format/analyze/test, the Android debug APK (uploaded as an artifact), and an iOS `--no-codesign` build on macOS.
+`.github/workflows/ci.yml` runs every backend check (PHP lint, security scan, unit, integration and HTTP suites) under nine conditions:
+
+| PHP | Database | Condition |
+|---|---|---|
+| 8.1 | MySQL 5.7 | defaults |
+| 8.1 | MariaDB 10.3 | defaults |
+| 8.2 | MySQL 8.0 | server time zone −08:00 |
+| 8.2 | MariaDB 10.6 | restricted DB user (only `mf_test_%`, no SUPER) |
+| 8.3 | MariaDB 10.11 | empty `sql_mode`, PHP `date.timezone=Asia/Kolkata` |
+| 8.3 | MySQL 8.4 | restricted user + binary logging (shared host) |
+| 8.4 | MySQL 8.4 | server time zone +05:30, empty `sql_mode`, PHP time zone America/New_York |
+| 8.4 | MariaDB 11.4 | `ONLY_FULL_GROUP_BY` + strict, binary logging, restricted user |
+| 8.4 | MySQL 5.7 | server time zone +09:00, PHP time zone Asia/Tokyo |
+
+A separate job installs on MySQL 8.4 with binary logging and a user without SUPER and **without** `log_bin_trust_function_creators`. It expects the installer to stop at the trigger step with an actionable message, then resume cleanly once the setting is fixed. Each HTTP run covers both the document-root and the nested sub-directory deployment.
+
+Mobile: Flutter format/analyze/test plus a debug APK (development, http emulator host), a release APK (production, https, checked to contain no cleartext/debug network config) and a staging App Bundle, each uploaded as an artifact, and an iOS `--no-codesign` release build on `macos-26`.
 
 Manual acceptance steps: [TESTING_CHECKLIST.md](TESTING_CHECKLIST.md).
 

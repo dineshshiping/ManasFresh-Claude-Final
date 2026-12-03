@@ -15,6 +15,7 @@ HTTPD_MODULES="${HTTPD_MODULES:-/usr/lib/apache2/modules}"
 PHP_FPM_BIN="${PHP_FPM_BIN:-$(command -v php-fpm || true)}"
 WEB_USER="${WEB_USER:-nobody}"
 WEB_GROUP="${WEB_GROUP:-$(id -gn "$WEB_USER" 2>/dev/null || echo nogroup)}"
+PHP_TZ="${PHP_TZ:-UTC}"   # php.ini date.timezone for FPM workers (the app forces UTC internally)
 
 case "${1:-start}" in
   stop)
@@ -40,6 +41,7 @@ php_admin_value[upload_max_filesize] = 8M
 php_admin_value[post_max_size] = 10M
 php_admin_value[session.save_path] = $RUN_DIR
 php_admin_value[error_log] = $RUN_DIR/php-error.log
+php_admin_value[date.timezone] = $PHP_TZ
 EOF
 FPM_ARGS=(-y "$RUN_DIR/php-fpm.conf")
 [ "$(id -u)" = "0" ] && FPM_ARGS+=(-R)
@@ -107,6 +109,11 @@ AddType image/webp .webp
 AddType font/woff2 .woff2
 LogFormat "%h %>s %r" short
 CustomLog $RUN_DIR/access.log short
+# Like a production vhost: nothing outside the project is served and parent .htaccess files are ignored.
+<Directory />
+  AllowOverride None
+  Require all denied
+</Directory>
 DocumentRoot "$ROOT"
 Alias /shop/nested "$ROOT"
 <Directory "$ROOT">

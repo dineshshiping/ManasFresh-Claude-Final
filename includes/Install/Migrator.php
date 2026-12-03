@@ -169,7 +169,12 @@ final class Migrator
                 } catch (\PDOException $e) {
                     $msg = "Step $step/$total failed creating {$target['type']} {$target['name']}: " . $this->safeError($e);
                     $this->recordFailure(self::SCHEMA_ID, $checksum, $msg);
-                    throw new MigrationException($msg . ' Fix the cause (e.g. missing TRIGGER privilege) and re-run: completed steps will be skipped. Alternatively drop the partial tables (Reset) or restore your backup.');
+                    $hint = match ((int) ($e->errorInfo[1] ?? 0)) {
+                        1419 => ' The server has binary logging enabled and this database user lacks SUPER. Ask your host to set log_bin_trust_function_creators=1 (or grant the needed privilege), then re-run: completed steps will be skipped.',
+                        1142, 1044 => ' The database user lacks a required privilege (CREATE, ALTER, INDEX, REFERENCES, TRIGGER). Grant it and re-run: completed steps will be skipped.',
+                        default => ' Fix the cause and re-run: completed steps will be skipped. Alternatively drop the partial tables (Reset) or restore your backup.',
+                    };
+                    throw new MigrationException($msg . $hint);
                 }
                 $executed++;
                 $verified = $target['type'] === 'table' ? $this->tableExists($target['name']) : $this->triggerExists($target['name']);
