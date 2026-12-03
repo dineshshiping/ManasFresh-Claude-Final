@@ -161,10 +161,10 @@ cd app && dart format --output=none --set-exit-if-changed lib test && flutter an
 | 8.1 | MariaDB 10.3 | defaults |
 | 8.2 | MySQL 8.0 | server time zone −08:00 |
 | 8.2 | MariaDB 10.6 | restricted DB user (only `mf_test_%`, no SUPER) |
-| 8.3 | MariaDB 10.11 | empty `sql_mode`, PHP `date.timezone=Asia/Kolkata` |
+| 8.3 | MariaDB 10.11 | empty `sql_mode`, PHP `date.timezone=Asia/Kolkata`, OPcache with `validate_timestamps=0` |
 | 8.3 | MySQL 8.4 | restricted user + binary logging (shared host) |
 | 8.4 | MySQL 8.4 | server time zone +05:30, empty `sql_mode`, PHP time zone America/New_York |
-| 8.4 | MariaDB 11.4 | `ONLY_FULL_GROUP_BY` + strict, binary logging, restricted user |
+| 8.4 | MariaDB 11.4 | `ONLY_FULL_GROUP_BY` + strict, binary logging, restricted user, OPcache with `validate_timestamps=0` |
 | 8.4 | MySQL 5.7 | server time zone +09:00, PHP time zone Asia/Tokyo |
 
 A separate job installs on MySQL 8.4 with binary logging and a user without SUPER and **without** `log_bin_trust_function_creators`. It expects the installer to stop at the trigger step with an actionable message, then resume cleanly once the setting is fixed. Each HTTP run covers both the document-root and the nested sub-directory deployment.

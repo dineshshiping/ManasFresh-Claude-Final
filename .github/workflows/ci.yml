@@ -37,10 +37,10 @@ jobs:
           - { php: "8.1", db: "mariadb:10.3",  label: "oldest MariaDB, defaults",                 user: root,       php_tz: UTC,           db_args: "" }
           - { php: "8.2", db: "mysql:8.0",     label: "server TZ -08:00",                         user: root,       php_tz: UTC,           db_args: "--default-time-zone=-08:00" }
           - { php: "8.2", db: "mariadb:10.6",  label: "restricted DB user",                       user: restricted, php_tz: UTC,           db_args: "" }
-          - { php: "8.3", db: "mariadb:10.11", label: "permissive sql_mode, PHP TZ Asia/Kolkata", user: root,       php_tz: Asia/Kolkata,  db_args: "--sql-mode=" }
+          - { php: "8.3", db: "mariadb:10.11", label: "permissive sql_mode, PHP TZ Asia/Kolkata, strict OPcache", user: root, php_tz: Asia/Kolkata, db_args: "--sql-mode=", fpm_extra: "-d opcache.enable=1 -d opcache.validate_timestamps=0" }
           - { php: "8.3", db: "mysql:8.4",     label: "restricted user + binlog (shared host)",   user: restricted, php_tz: UTC,           db_args: "--log-bin-trust-function-creators=1" }
           - { php: "8.4", db: "mysql:8.4",     label: "server TZ +05:30, empty sql_mode, PHP TZ America/New_York", user: root, php_tz: America/New_York, db_args: "--default-time-zone=+05:30 --sql-mode=" }
-          - { php: "8.4", db: "mariadb:11.4",  label: "ONLY_FULL_GROUP_BY strict, binlog, restricted", user: restricted, php_tz: UTC,    db_args: "--sql-mode=ONLY_FULL_GROUP_BY,STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION --log-bin=mysql-bin --log-bin-trust-function-creators=1" }
+          - { php: "8.4", db: "mariadb:11.4",  label: "ONLY_FULL_GROUP_BY strict, binlog, restricted, strict OPcache", user: restricted, php_tz: UTC, db_args: "--sql-mode=ONLY_FULL_GROUP_BY,STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION --log-bin=mysql-bin --log-bin-trust-function-creators=1", fpm_extra: "-d opcache.enable=1 -d opcache.validate_timestamps=0" }
           - { php: "8.4", db: "mysql:5.7",     label: "newest PHP on oldest MySQL, server TZ +09:00", user: root,   php_tz: Asia/Tokyo,    db_args: "--default-time-zone=+09:00" }
     steps:
       - uses: actions/checkout@v4
@@ -92,6 +92,7 @@ jobs:
           HTTPD_MODULES: /usr/lib/apache2/modules
           PHP_FPM_BIN: /usr/sbin/php-fpm${{ matrix.php }}
           PHP_TZ: ${{ matrix.php_tz }}
+          PHP_FPM_EXTRA: ${{ matrix.fpm_extra }}
           RUN_DIR: /tmp/mf-apache
           WEB_USER: runner
           WEB_GROUP: docker

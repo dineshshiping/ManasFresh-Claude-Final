@@ -15,7 +15,9 @@ HTTPD_MODULES="${HTTPD_MODULES:-/usr/lib/apache2/modules}"
 PHP_FPM_BIN="${PHP_FPM_BIN:-$(command -v php-fpm || true)}"
 WEB_USER="${WEB_USER:-nobody}"
 WEB_GROUP="${WEB_GROUP:-$(id -gn "$WEB_USER" 2>/dev/null || echo nogroup)}"
-PHP_TZ="${PHP_TZ:-UTC}"   # php.ini date.timezone for FPM workers (the app forces UTC internally)
+PHP_TZ="${PHP_TZ:-UTC}"
+# Extra php-fpm -d flags, e.g. "-d opcache.enable=1 -d opcache.validate_timestamps=0" (worst-case production OPcache)
+PHP_FPM_EXTRA="${PHP_FPM_EXTRA:-}"   # php.ini date.timezone for FPM workers (the app forces UTC internally)
 
 case "${1:-start}" in
   stop)
@@ -45,6 +47,8 @@ php_admin_value[date.timezone] = $PHP_TZ
 EOF
 FPM_ARGS=(-y "$RUN_DIR/php-fpm.conf")
 [ "$(id -u)" = "0" ] && FPM_ARGS+=(-R)
+# shellcheck disable=SC2206
+[ -n "$PHP_FPM_EXTRA" ] && FPM_ARGS+=($PHP_FPM_EXTRA)
 "$PHP_FPM_BIN" "${FPM_ARGS[@]}"
 
 cat > "$RUN_DIR/httpd.conf" <<EOF

@@ -18,6 +18,9 @@ final class Config
 
     public const ENVIRONMENTS = ['production', 'staging', 'development'];
 
+    /** First line of installer-written config files; everything after it is JSON. */
+    public const CONFIG_HEADER = "<?php /* ManasFresh private configuration (generated). Do not publish. */ exit; ?>";
+
     public static function appRoot(): string
     {
         return MF_ROOT;
@@ -98,9 +101,19 @@ final class Config
         $data = [];
         $file = self::configFile();
         if (is_file($file) && is_readable($file)) {
-            $loaded = (static fn (string $f) => require $f)($file);
-            if (is_array($loaded)) {
-                $data = $loaded;
+            $raw = (string) file_get_contents($file);
+            if (str_starts_with($raw, self::CONFIG_HEADER)) {
+                // Installer format: JSON after a PHP exit guard (read as data, bypassing OPcache).
+                $decoded = json_decode(substr($raw, strlen(self::CONFIG_HEADER)), true);
+                if (is_array($decoded)) {
+                    $data = $decoded;
+                }
+            } else {
+                // Hand-written PHP array format (see config/config.example.php).
+                $loaded = (static fn (string $f) => require $f)($file);
+                if (is_array($loaded)) {
+                    $data = $loaded;
+                }
             }
         }
         $data['db'] = $data['db'] ?? [];

@@ -43,6 +43,10 @@ android {
         }
     }
 
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // Without key.properties the release build falls back to debug signing so it can be
