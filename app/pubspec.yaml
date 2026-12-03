@@ -1,0 +1,35 @@
+name: manasfresh
+description: "ManasFresh organic store — Android/iOS customer app (Provider state management)."
+publish_to: 'none'
+
+# versionName+versionCode
+version: 1.0.0+1
+
+environment:
+  # Built and verified with Flutter 3.50.1 (Dart 3.14.0). See README "Mobile app" for the pinned toolchain.
+  sdk: ^3.14.0
+  flutter: ">=3.50.1"
+
+# Exact versions are pinned; pubspec.lock is committed so CI resolves the same graph.
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: 1.12.0
+  cupertino_icons: 1.0.9
+  provider: 6.1.5+1
+  http: 1.6.0
+  flutter_secure_storage: 11.2.0
+  intl: 0.20.3
+  image_picker: 1.2.4
+  firebase_core: 5.2.0
+  firebase_auth: 7.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/logo.png

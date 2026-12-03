@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- The INTERNET permission is required for development (hot reload, debugging). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Debug builds only: allow cleartext to the local dev server (emulator host / localhost). -->
+    <application
+        android:networkSecurityConfig="@xml/network_security_config_debug"
+        android:usesCleartextTraffic="false"
+        tools:replace="android:usesCleartextTraffic" />
+</manifest>

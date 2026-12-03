@@ -1,0 +1,6 @@
+.invoice { max-width: 960px; background: #fff; padding: 2rem; border: 1px solid #ddd; }
+@media print {
+  .no-print { display: none !important; }
+  .invoice { border: 0; padding: 0; max-width: none; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -1,0 +1,28 @@
+# Dependencies
+/vendor/
+
+# Secrets & runtime state — never commit
+.env
+/storage/private/*
+!/storage/private/.htaccess
+!/storage/private/payment-proofs/
+/storage/private/payment-proofs/*
+!/storage/private/payment-proofs/.gitkeep
+/storage/logs/*
+!/storage/logs/.htaccess
+!/storage/logs/.gitkeep
+/storage/cache/*
+!/storage/cache/.htaccess
+!/storage/cache/.gitkeep
+/uploads/images/*/*
+!/uploads/images/*/.gitkeep
+
+# Test / tooling output
+/.phpunit.cache/
+/tests/.artifacts/
+*.log
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,16 @@
+body.admin { background: #f4f6f4; }
+.admin-sidebar { width: 250px; min-height: 100vh; }
+@media (min-width: 992px) { .admin-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; } }
+.admin-sidebar .nav-link { border-radius: .375rem; padding: .45rem .75rem; }
+.admin-sidebar .nav-link.active { background: #2f7d32; }
+.admin-sidebar .nav-link:hover { background: rgba(255, 255, 255, .08); }
+.admin-main { min-width: 0; }
+.skip-link { position: absolute; left: 1rem; top: .5rem; z-index: 2000; background: #fff; padding: .5rem 1rem; }
+.metric { border-left: 4px solid #2f7d32; }
+.thumb { width: 48px; height: 48px; object-fit: cover; border-radius: .25rem; }
+.thumb-lg { width: 120px; height: 90px; object-fit: cover; border-radius: .25rem; }
+:focus-visible { outline: 3px solid #f9a825; outline-offset: 2px; }
+.table td, .table th { vertical-align: middle; }
+.mono { font-family: var(--bs-font-monospace); font-size: .85em; }
+.admin-login { max-width: 400px; }
+.rates-table input { max-width: 110px; }

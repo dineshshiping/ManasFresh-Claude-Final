@@ -1,0 +1,57 @@
+# ManasFresh — Apache 2.4 rules (document root or sub-directory deployments).
+# Requires AllowOverride All (or at least FileInfo, Options, Limit, AuthConfig for the parts below).
+
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+
+# --- Never serve private / non-public files --------------------------------------------------
+<IfModule mod_authz_core.c>
+  # Dotfiles (.env, .git, .htaccess, .github ...)
+  <FilesMatch "^\.">
+    Require all denied
+  </FilesMatch>
+  # Schema, logs, locks, docs, dependency manifests, test config, backups
+  <FilesMatch "\.(sql|log|lock|md|dist|bak|old|orig|swp|ini|sh|yml|yaml|xml|json|neon|phar|tmp|txt)$">
+    Require all denied
+  </FilesMatch>
+  <FilesMatch "^(composer\.(json|lock)|phpunit\.xml(\.dist)?|package(-lock)?\.json)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Forward the Authorization header to PHP (CGI/FastCGI drop it otherwise).
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  # Block private directories even if their own .htaccess is ignored.
+  RewriteRule ^(config|database|includes|storage|tests|vendor|bin|app|docs|\.github|\.git|\.kiro)(/|$) - [F,L]
+</IfModule>
+<IfModule mod_setenvif.c>
+  SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>
+
+# --- Security headers (PHP also sends them; these cover static files) -------------------------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  # Enable after HTTPS works for the whole site (and subdomains):
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 30 days"
+  ExpiresByType application/javascript "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+ErrorDocument 403 "Forbidden"
+ErrorDocument 404 "Not found"

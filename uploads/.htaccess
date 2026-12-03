@@ -1,0 +1,27 @@
+# Public images only. Scripts are never executed here and only JPEG/PNG/WebP are served.
+Options -Indexes -ExecCGI
+<IfModule mod_authz_core.c>
+  Require all denied
+  <FilesMatch "^[a-f0-9]{32}\.(jpg|png|webp)$">
+    Require all granted
+  </FilesMatch>
+</IfModule>
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+  php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .phar .php3 .php4 .php5 .php7 .php8 .pht .cgi .pl .py .sh
+RemoveType .php .phtml .phar .php3 .php4 .php5 .php7 .php8 .pht
+<FilesMatch "\.(php\d?|phtml|phar|pht|cgi|pl|py|sh|html?|svgz?|js)$">
+  SetHandler none
+  ForceType text/plain
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; sandbox"
+</IfModule>
